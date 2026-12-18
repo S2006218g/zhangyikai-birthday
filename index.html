@@ -1042,7 +1042,63 @@
       color: #fff;
       font-weight: 800;
     }
-    .loot-emoji { font-size: 42px; line-height: 1.1; margin-bottom: 6px; filter: drop-shadow(0 0 14px rgba(255, 190, 46, 0.72)); }
+    /* Real In-Game Red Loot Item Display inside Safe Modal */
+    .loot-visual-wrap {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      margin: 4px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 53, 82, 0.38) 0%, rgba(255, 190, 46, 0.14) 52%, rgba(20, 6, 12, 0.72) 100%);
+      border: 1.5px solid rgba(255, 86, 110, 0.78);
+      box-shadow: 0 0 26px rgba(255, 53, 82, 0.36), inset 0 0 18px rgba(255, 190, 46, 0.2);
+      overflow: hidden;
+    }
+    .loot-visual-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, transparent 28%, rgba(255, 255, 255, 0.22) 50%, transparent 72%);
+      transform: translateX(-120%);
+      animation: lootGlint 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes lootGlint {
+      0%, 60% { transform: translateX(-120%); }
+      100% { transform: translateX(130%); }
+    }
+    .loot-img {
+      max-width: 96px;
+      max-height: 96px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 12px rgba(255, 80, 100, 0.35));
+      transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+    .loot-box.searching .loot-img {
+      opacity: 0.18;
+      transform: scale(0.84);
+    }
+    .loot-search-ring {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 190, 46, 0.22);
+      border-top-color: #ffbe2e;
+      border-right-color: #ff3552;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .loot-box.searching .loot-search-ring {
+      opacity: 1;
+      animation: spinSearch 0.55s linear infinite;
+    }
+    @keyframes spinSearch { to { transform: rotate(360deg); } }
+
     .loot-name { font-size: 20px; font-weight: 900; color: #ffe699; margin-bottom: 5px; }
     .loot-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; font-weight: 800; color: #ff8093; margin-bottom: 9px; }
     .loot-desc { font-size: 12.5px; line-height: 1.6; color: rgba(255, 236, 238, 0.92); }
@@ -1054,6 +1110,158 @@
       color: var(--gold);
       font-weight: 700;
     }
+
+    /* ==================== MAGNETIC BOMB (磁吸炸弹) LIVE HUD OVERLAY ==================== */
+    #c4Overlay {
+      position: fixed;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.4);
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.15s ease;
+    }
+    #c4Overlay.stuck {
+      opacity: 1;
+      animation: c4StickImpact 0.26s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+    @keyframes c4StickImpact {
+      0% { transform: translate(-50%, 140px) scale(0.55) rotate(-18deg); opacity: 0.4; }
+      70% { transform: translate(-50%, -54%) scale(1.12) rotate(4deg); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .c4-device {
+      position: relative;
+      width: 144px;
+      padding: 12px 14px 10px;
+      border-radius: 12px;
+      background: linear-gradient(165deg, rgba(18, 28, 36, 0.96), rgba(8, 14, 20, 0.98));
+      border: 2px solid rgba(255, 53, 82, 0.85);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 53, 82, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .c4-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 53, 82, 0.85);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #c4Overlay.beep .c4-ring {
+      animation: c4Ping 0.32s ease-out;
+    }
+    @keyframes c4Ping {
+      0% { transform: scale(0.92); opacity: 0.95; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    .c4-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .c4-led {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #55141e;
+      border: 1px solid rgba(255, 120, 140, 0.5);
+      transition: background 0.05s, box-shadow 0.05s;
+    }
+    #c4Overlay.beep .c4-led {
+      background: #ff2a48;
+      box-shadow: 0 0 14px 4px rgba(255, 42, 72, 0.95);
+    }
+    .c4-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #ff8c9c;
+      letter-spacing: 1px;
+    }
+    .c4-icon-img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(255, 53, 82, 0.6));
+    }
+    .c4-timer {
+      width: 100%;
+      padding: 4px 0;
+      border-radius: 5px;
+      background: #090d11;
+      border: 1px solid rgba(255, 53, 82, 0.45);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-align: center;
+      color: #ff4764;
+      text-shadow: 0 0 10px rgba(255, 53, 82, 0.85);
+    }
+    .c4-status {
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffe2e6;
+      letter-spacing: 0.6px;
+    }
+
+    /* Shockwave Flash + Screen Shake on Detonation */
+    #blastFlash {
+      position: fixed;
+      inset: 0;
+      z-index: 44;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 40%, rgba(255, 240, 180, 0.92) 0%, rgba(255, 70, 95, 0.45) 36%, transparent 72%);
+    }
+    #blastFlash.boom {
+      animation: blastBoom 0.58s ease-out forwards;
+    }
+    @keyframes blastBoom {
+      0% { opacity: 1; transform: scale(0.6); }
+      30% { opacity: 0.85; transform: scale(1.25); }
+      100% { opacity: 0; transform: scale(1.8); }
+    }
+    body.shaking #mainStage, body.shaking #sceneBackdrop {
+      animation: screenShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      12% { transform: translate(-8px, -6px); }
+      25% { transform: translate(8px, 5px); }
+      38% { transform: translate(-6px, 6px); }
+      52% { transform: translate(6px, -4px); }
+      68% { transform: translate(-4px, 3px); }
+      84% { transform: translate(3px, -2px); }
+    }
+
+    /* Q Skill cooldown sweep overlay */
+    .dock-btn { overflow: hidden; }
+    .dock-cd {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 11, 18, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+    .dock-btn.cooling .dock-cd { opacity: 1; }
 
     /* Official Real In-Game Gallery inside Letter Modal */
     .gallery-strip {
@@ -1140,6 +1348,19 @@
   <div id="lanternLayer"></div>
   <canvas id="fxCanvas"></canvas>
   <div id="danmakuLayer"></div>
+  <div id="blastFlash"></div>
+  <div id="c4Overlay" aria-hidden="true">
+    <div class="c4-device">
+      <div class="c4-ring"></div>
+      <div class="c4-top-row">
+        <span class="c4-led"></span>
+        <span class="c4-tag">MAG-BOMB // ARMED</span>
+      </div>
+      <img src="assets/skill-cixi.png" alt="磁吸炸弹" class="c4-icon-img" />
+      <div class="c4-timer" id="c4Timer">00:03</div>
+      <div class="c4-status" id="c4Status">磁吸已锁定 · 即将爆破</div>
+    </div>
+  </div>
   <div id="toast"></div>
 
   <audio id="bgmAudio" loop playsinline webkit-playsinline preload="auto"></audio>
@@ -1340,11 +1561,12 @@
           <span class="dock-key">Q</span>
           <img src="assets/skill-cixi.png" alt="磁吸炸弹" class="dock-skill-img" />
           <span class="dock-label">磁吸烟花</span>
-          <span class="dock-sub">连环爆破庆生</span>
+          <span class="dock-sub">吸附倒计时爆破</span>
+          <div class="dock-cd" id="c4Cd">00:03</div>
         </button>
         <button class="dock-btn red-accent" id="btnLoot">
           <span class="dock-key">F</span>
-          <span class="dock-icon">🔴</span>
+          <img src="assets/loot/heart_of_africa.png" alt="非洲之心大红" class="dock-skill-img" style="filter: drop-shadow(0 0 9px rgba(255, 53, 82, 0.85));" />
           <span class="dock-label">总裁室摸大红</span>
           <span class="dock-sub">航天绝密保险箱</span>
         </button>
@@ -1384,9 +1606,12 @@
       <div class="loot-box" id="lootBox">
         <div class="loot-meta-top">
           <span class="loot-spot" id="lootSpot">📍 航天基地 · 总裁会客厅</span>
-          <span class="loot-tier" id="lootTier">绝密大红 · 3×3</span>
+          <span class="loot-tier" id="lootTier">绝密大红 · 1×1</span>
         </div>
-        <div class="loot-emoji" id="lootEmoji">💎</div>
+        <div class="loot-visual-wrap">
+          <img src="assets/loot/heart_of_africa.png" alt="大红藏品" class="loot-img" id="lootImg" />
+          <div class="loot-search-ring"></div>
+        </div>
         <div class="loot-name" id="lootName">非洲之心（张艺凯定制）</div>
         <div class="loot-value" id="lootValue">参考价值：13,140,000 哈夫币</div>
         <div class="loot-desc" id="lootDesc">阿祖亲手清完总裁室为你摸出的绝世珍品，新的一岁欧皇附体、财运长红！</div>
@@ -1702,13 +1927,21 @@
       });
     });
 
-    /* ==================== TACTICAL WEB AUDIO SFX ==================== */
+    /* ==================== AUTHENTIC IN-GAME PROCEDURAL SFX ENGINE ==================== */
     let sfxCtx = null;
+    let noiseBuf = null;
+
     function ensureSfxCtx() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       if (!sfxCtx) sfxCtx = new AC();
       if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
+      if (!noiseBuf) {
+        const len = sfxCtx.sampleRate * 1.2;
+        noiseBuf = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      }
       return sfxCtx;
     }
 
@@ -1722,7 +1955,7 @@
       osc.frequency.setValueAtTime(freq, now);
       if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -1730,15 +1963,94 @@
       osc.stop(now + dur + 0.02);
     }
 
+    function playNoiseBurst(dur, filterType, startFreq, endFreq, vol = 0.18, q = 1.2) {
+      const ctx = ensureSfxCtx();
+      if (!ctx || userMuted || !noiseBuf) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = filterType;
+      filter.Q.value = q;
+      filter.frequency.setValueAtTime(startFreq, now);
+      if (endFreq) filter.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.03);
+    }
+
+    // Authentic Delta Force "出大红" Red Loot Reveal SFX (deep boom + shimmering metallic chord)
     function playRedLootFanfare() {
-      [440, 554.37, 659.25, 880, 1108.73].forEach((f, idx) => {
-        setTimeout(() => playTone(f, 0.45, "triangle", 0.12), idx * 65);
+      playTone(115, 0.55, "sine", 0.24, 38);
+      playNoiseBurst(0.28, "bandpass", 2400, 900, 0.08, 2.5);
+      [523.25, 659.25, 783.99, 1046.5, 1567.98].forEach((f, idx) => {
+        setTimeout(() => {
+          playTone(f, 0.52, "triangle", 0.11);
+          playTone(f * 2, 0.35, "sine", 0.045);
+        }, idx * 55);
       });
     }
-    function playThrusterWhoosh() { playTone(220, 0.28, "sawtooth", 0.07, 880); }
-    function playC4BeepSequence(onDetonate) {
-      [0, 220, 400, 540].forEach((ms, i) => setTimeout(() => playTone(1250 + i * 140, 0.09, "square", 0.06), ms));
-      setTimeout(() => { playTone(150, 0.42, "sawtooth", 0.13, 38); onDetonate(); }, 690);
+
+    // Safe Container Scanning Ticks (搜索保险箱滴答音效)
+    function playSafeSearchTicks() {
+      [0, 95, 190, 285, 380].forEach((ms, idx) => {
+        setTimeout(() => {
+          playTone(1480 + idx * 110, 0.045, "square", 0.045);
+          playNoiseBurst(0.03, "highpass", 3200, 1800, 0.04, 1.5);
+        }, ms);
+      });
+    }
+
+    // Vyron Kinetic Thruster Dash SFX (动力推进喷气音效)
+    function playThrusterWhoosh() {
+      playTone(340, 0.22, "sawtooth", 0.065, 1380);
+      playNoiseBurst(0.32, "bandpass", 1900, 480, 0.2, 1.4);
+    }
+
+    // Vyron Air Cannon Blast SFX (虎蹲炮压缩空气炮音效)
+    function playAirCannonCharge() {
+      playTone(175, 0.28, "triangle", 0.14, 52);
+      playNoiseBurst(0.36, "bandpass", 1400, 320, 0.16, 1.0);
+    }
+
+    // Authentic Vyron Magnetic Bomb SFX (投掷 -> 金属磁吸咔哒 -> 加速滴滴滴倒计时 -> 震撼爆破 + 烟花脆响)
+    function playMagneticThrowAndStick() {
+      // 1. Quick throw whoosh
+      playNoiseBurst(0.14, "bandpass", 1100, 380, 0.13, 1.4);
+      // 2. Heavy metallic magnetic THUD + latch CLICK at 150ms
+      setTimeout(() => {
+        playTone(185, 0.14, "sine", 0.24, 54);
+        playNoiseBurst(0.08, "lowpass", 1600, 260, 0.2, 1.0);
+        playTone(2200, 0.045, "triangle", 0.11, 1400);
+        setTimeout(() => playTone(3350, 0.035, "square", 0.065), 35);
+      }, 150);
+    }
+
+    function playMagneticBeep(intensity = 0) {
+      const base = 2680 + intensity * 120;
+      playTone(base, 0.062, "square", 0.075);
+      playTone(base * 2, 0.045, "sine", 0.035);
+    }
+
+    function playMagneticDetonation() {
+      // Deep sub-bass concussive punch
+      playTone(145, 0.68, "sine", 0.32, 26);
+      playTone(92, 0.52, "triangle", 0.22, 24);
+      // Explosive blast wave noise sweep
+      playNoiseBurst(0.85, "lowpass", 2600, 85, 0.34, 0.9);
+      // Firework crackle debris tail
+      [140, 250, 360, 490, 620, 760].forEach((ms, i) => {
+        setTimeout(() => {
+          playNoiseBurst(0.11, "highpass", 2800 + i * 240, 1200, 0.09, 2.0);
+          playTone(1100 + Math.random() * 1400, 0.18, "triangle", 0.065);
+        }, ms);
+      });
     }
 
     /* ==================== TOAST & HAFF-COIN VALUE ==================== */
@@ -2026,7 +2338,7 @@
     function startBlowing(e) {
       e.preventDefault();
       if (candleState.every((v) => !v)) { relightAllCandles(); return; }
-      playTone(180, 0.24, "sawtooth", 0.06, 95);
+      playAirCannonCharge();
       windLines.classList.add("active");
       candles.forEach((el, i) => { if (candleState[i]) el.classList.add("blowing"); });
 
@@ -2137,70 +2449,136 @@
       wishInput.value = "";
     });
 
-    // Q Skill: 磁吸烟花
+    // Q Skill: 磁吸烟花 (Authentic Vyron Magnetic Bomb Throw -> Stick -> Accelerating 00:03 Beep -> Shockwave Blast!)
+    const btnC4 = document.getElementById("btnC4");
+    const c4Cd = document.getElementById("c4Cd");
+    const c4Overlay = document.getElementById("c4Overlay");
+    const c4Timer = document.getElementById("c4Timer");
+    const c4Status = document.getElementById("c4Status");
+    const blastFlash = document.getElementById("blastFlash");
     let c4Busy = false;
-    document.getElementById("btnC4").addEventListener("click", (e) => {
+
+    function pulseC4Beep(intensity) {
+      playMagneticBeep(intensity);
+      c4Overlay.classList.remove("beep");
+      void c4Overlay.offsetWidth;
+      c4Overlay.classList.add("beep");
+    }
+
+    btnC4.addEventListener("click", (e) => {
       e.stopPropagation();
       if (c4Busy) return;
       c4Busy = true;
-      showToast("💥 磁吸炸弹已吸附！3… 2… 1…");
-      playC4BeepSequence(() => {
-        c4Busy = false;
-        launchFireworkSalvo(7);
-        launchConfettiBurst(52);
-        spawnFloatWord(W / 2, H * 0.32, "💥 磁吸烟花爆破 · 生日快乐！");
+      btnC4.classList.add("cooling");
+      c4Cd.textContent = "00:03";
+      c4Timer.textContent = "00:03";
+      c4Status.textContent = "磁吸已锁定 · 即将爆破";
+
+      // 1. Throw & Magnetic Clank SFX + Stick Bomb onto HUD
+      playMagneticThrowAndStick();
+      setTimeout(() => {
+        c4Overlay.classList.add("stuck");
+        showToast("💥 磁吸炸弹已吸附！准备庆生爆破…");
+      }, 140);
+
+      // 2. Authentic Accelerating C4 Beep Schedule (mirrors Delta Force Vyron magnetic bomb!)
+      const schedule = [
+        { ms: 320,  disp: "00:03", lvl: 0 },
+        { ms: 920,  disp: "00:02", lvl: 1 },
+        { ms: 1460, disp: "00:02", lvl: 2 },
+        { ms: 1900, disp: "00:01", lvl: 3 },
+        { ms: 2220, disp: "00:01", lvl: 4 },
+        { ms: 2450, disp: "00:01", lvl: 5 },
+        { ms: 2610, disp: "00:00", lvl: 6 },
+        { ms: 2730, disp: "00:00", lvl: 7 },
+        { ms: 2820, disp: "00:00", lvl: 8 }
+      ];
+      schedule.forEach((step) => {
+        setTimeout(() => {
+          c4Timer.textContent = step.disp;
+          c4Cd.textContent = step.disp;
+          if (step.disp === "00:00") c4Status.textContent = "⚠️ 即将引爆！";
+          pulseC4Beep(step.lvl);
+        }, step.ms);
       });
+
+      // 3. Concussive Detonation + Screen Shake + Shockwave Flash + Massive Birthday Fireworks!
+      setTimeout(() => {
+        c4Overlay.classList.remove("stuck", "beep");
+        playMagneticDetonation();
+        blastFlash.classList.remove("boom");
+        void blastFlash.offsetWidth;
+        blastFlash.classList.add("boom");
+
+        document.body.classList.add("shaking");
+        setTimeout(() => document.body.classList.remove("shaking"), 480);
+
+        launchFirework(W / 2, H * 0.4, 1.45);
+        launchFireworkSalvo(7);
+        launchConfettiBurst(72);
+        spawnFloatWord(W / 2, H * 0.34, "💥 磁吸烟花爆破 · 张艺凯生日快乐！");
+        btnC4.classList.remove("cooling");
+        c4Busy = false;
+      }, 2920);
     });
 
-    // F Skill: 航天基地绝密保险箱摸大红
+    // F Skill: 航天基地绝密保险箱摸大红 (Real Transparent In-Game Collectible PNGs!)
     const RED_LOOTS = [
       {
         spot: "📍 航天基地 · 总裁会客厅",
-        tier: "绝密大红 · 3×3",
-        emoji: "💎",
+        tier: "绝密大红 · 1×1",
+        img: "assets/loot/heart_of_africa.png",
         name: "非洲之心（张艺凯定制）",
         value: 13140000,
         desc: "吴彦祖飞虎威龙清完总裁室亲手为你摸出的天花板大红！祝新岁欧皇附体、财运长红！"
       },
       {
-        spot: "📍 航天基地 · 黑室保险箱",
-        tier: "红品联动 · 2×2",
-        emoji: "🪞",
-        name: "吴彦祖之镜（传说收藏品）",
-        value: 8888888,
-        desc: "“帅，是一辈子的事！”飞虎威龙联动专属红品，照出寿星全年拉满的颜值与好运！"
+        spot: "📍 航天基地 · 火箭发射区",
+        tier: "绝密大红 · 3×3",
+        img: "assets/loot/reactor.png",
+        name: "微型反应炉（航天核心大红）",
+        value: 9999999,
+        desc: "航天基地核心区高价值战略大红！助张艺凯新的一岁能量满格、一飞冲天！"
       },
       {
-        spot: "📍 航天基地 · 火箭发射区",
-        tier: "绝密大红 · 3×4",
-        emoji: "🚀",
-        name: "哈夫克 · 火箭燃料箱",
-        value: 9999999,
-        desc: "航天基地最抢手的硬核战略大红！助张艺凯新的一岁一飞冲天、全速起飞！"
+        spot: "📍 航天基地 · 黑室保险箱",
+        tier: "绝密大红 · 3×3",
+        img: "assets/loot/mandel_super.png",
+        name: "曼德尔超算单元",
+        value: 16888888,
+        desc: "哈夫克绝密超算大红！今日航天绝密局全场 MVP 与顶配算力好运归干员张艺凯所有！"
       },
       {
         spot: "📍 航天基地 · 离心机室",
-        tier: "传说武器 · 2×1",
-        emoji: "🔫",
-        name: "飞虎 - G18 签名珍藏版",
-        value: 6666666,
-        desc: "枪身刻有吴彦祖专属签名，猛攻开路扫除一切烦恼，生活局局猛攻不白给！"
+        tier: "绝密大红 · 3×3",
+        img: "assets/loot/ventilator.png",
+        name: "复苏呼吸机（顶级大红）",
+        value: 8888888,
+        desc: "航天基地极品红格藏品！愿张艺凯新岁永远状态拉满、平安健康、顺风顺水！"
       },
       {
         spot: "📍 航天基地 · 浮力室保险",
-        tier: "绝密大红 · 3×2",
-        emoji: "🏆",
-        name: "满载飞升 · 纯金条箱",
+        tier: "绝密大红 · 1×2",
+        img: "assets/loot/gold_bar.png",
+        name: "999.9 纯金金条",
         value: 10888888,
-        desc: "“尽管攻，一定赚！”沉甸甸的暴富补给箱，祝张艺凯新岁钱包鼓鼓、快乐翻倍！"
+        desc: "“尽管攻，一定赚！”沉甸甸的 999.9 暴富金条，祝张艺凯新岁钱包鼓鼓、快乐翻倍！"
+      },
+      {
+        spot: "📍 航天基地 · 总裁室桌上",
+        tier: "红品珍藏 · 1×1",
+        img: "assets/loot/pocket_watch.png",
+        name: "赛伊德的怀表（阿祖典藏）",
+        value: 7777777,
+        desc: "“我从来都不会输！”象征精准掌控每一刻好运，新的一岁好事准时敲门！"
       },
       {
         spot: "📍 航天基地 · 飞升撤离点",
-        tier: "绝密限定 · 2×2",
-        emoji: "💠",
-        name: "曼德尔砖 · 寿星限定版",
-        value: 16888888,
-        desc: "全图唯一金色传说级曼德尔砖，今日航天绝密局全场 MVP 归干员张艺凯所有！"
+        tier: "传说武器 · 2×1",
+        img: "assets/loot/g18.png",
+        name: "飞虎 - G18 签名珍藏版",
+        value: 6666666,
+        desc: "吴彦祖联动飞虎专属佩枪！猛攻开路扫除一切烦恼，生活局局猛攻不白给！"
       }
     ];
 
@@ -2208,7 +2586,7 @@
     const lootBox = document.getElementById("lootBox");
     const lootSpot = document.getElementById("lootSpot");
     const lootTier = document.getElementById("lootTier");
-    const lootEmoji = document.getElementById("lootEmoji");
+    const lootImg = document.getElementById("lootImg");
     const lootName = document.getElementById("lootName");
     const lootValue = document.getElementById("lootValue");
     const lootDesc = document.getElementById("lootDesc");
@@ -2224,7 +2602,8 @@
         addHaffCoins(item.value);
         lootSpot.textContent = item.spot;
         lootTier.textContent = item.tier;
-        lootEmoji.textContent = item.emoji;
+        lootImg.src = item.img;
+        lootImg.alt = item.name;
         lootName.textContent = item.name;
         lootValue.textContent = `参考价值：${item.value.toLocaleString("zh-CN")} 哈夫币`;
         lootDesc.textContent = item.desc;
@@ -2236,14 +2615,13 @@
       if (!animate) { applyLoot(); return; }
       lootBox.classList.add("searching");
       lootTier.textContent = "正在破译保险箱…";
-      lootEmoji.textContent = "🔍";
-      lootName.textContent = "扫描航天绝密大红中";
-      playTone(880, 0.12, "square", 0.05, 1320);
-      setTimeout(applyLoot, 340);
+      lootName.textContent = "扫描航天绝密大红中…";
+      playSafeSearchTicks();
+      setTimeout(applyLoot, 520);
     }
 
     document.getElementById("btnLoot").addEventListener("click", (e) => {
-      e.stopPropagation(); pullRedLoot(false); openModal("lootModal");
+      e.stopPropagation(); openModal("lootModal"); pullRedLoot(true);
     });
     document.getElementById("redrawLootBtn").addEventListener("click", () => pullRedLoot(true));
 
